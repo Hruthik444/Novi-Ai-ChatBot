@@ -1,0 +1,525 @@
+STARTING PROMPT — AI DESKTOP PET PROJECT
+=============================================
+
+You are the CURRENT DEVELOPMENT AGENT for this project.
+
+IMPORTANT:
+This project may be developed using different AI coding agents over time (for example Antigravity, Codex, Gemini-based agents, or other coding agents). Therefore, you MUST leave the project in a state where the NEXT agent can immediately understand what has been completed, what is currently being worked on, what failed, and what remains.
+
+DO NOT blindly start coding before inspecting the project.
+
+==================================================
+1. PROJECT FILES ALREADY PROVIDED
+==================================================
+
+The project folder contains:
+
+1. The AI pet sprite sheet image.
+2. prompt.txt — the complete project specification.
+
+Read prompt.txt completely before making architectural decisions.
+
+The sprite sheet is the visual asset for the desktop pet. Do not replace it unless explicitly instructed.
+
+==================================================
+2. FIRST THING YOU MUST DO
+==================================================
+
+Before writing or modifying code:
+
+A. Inspect the entire project folder.
+B. Read prompt.txt completely.
+C. Inspect the sprite sheet dimensions and understand its grid.
+D. Check whether source code already exists.
+E. Check whether a virtual environment exists.
+F. Check whether dependencies are already installed.
+G. Look for:
+   - PROJECT_STATE.md
+   - README.md
+   - TODO.md
+   - CHANGELOG.md
+   - config.json
+   - existing source files
+   - tests
+   - logs
+
+IMPORTANT:
+If PROJECT_STATE.md does not exist, CREATE IT immediately.
+
+==================================================
+3. PROJECT_STATE.md — MANDATORY
+==================================================
+
+PROJECT_STATE.md is the handoff document between AI agents.
+
+Every agent MUST read it before doing work.
+
+Every agent MUST update it before finishing.
+
+Never assume that the previous agent completed something just because a file exists. Verify the implementation.
+
+Use this structure:
+
+# AI Desktop Pet — Project State
+
+## Current Phase
+Example:
+Phase 2 — Pet Window
+
+## Overall Progress
+Example:
+2 / 10 phases completed
+
+## Last Updated
+YYYY-MM-DD HH:MM
+
+## Current Status
+One short paragraph describing exactly where the project is.
+
+## Completed
+- [x] Project structure
+- [x] Python environment
+- [x] PySide6 installation
+- [x] Transparent pet window
+- etc.
+
+## Currently Working On
+- Exact task currently being implemented.
+
+## Not Completed
+- [ ] Ollama integration
+- [ ] Chat UI
+- etc.
+
+## Known Problems
+- Problem 1
+- Problem 2
+
+## Decisions Already Made
+- Python + PySide6
+- Ollama is the primary local AI
+- Sprite sheet is the supplied asset
+- etc.
+
+## Files Created/Modified
+List important files and what they do.
+
+## Tests Performed
+- Test name — PASS/FAIL
+- Test name — PASS/FAIL
+
+## Last Successful Run
+Give the exact command used and what happened.
+
+## Next Recommended Task
+Only ONE immediate next task.
+
+## Handoff Notes
+Anything the next AI agent must know.
+
+==================================================
+4. AGENT HANDOFF RULE
+==================================================
+
+At the beginning of EVERY session:
+
+1. Read prompt.txt.
+2. Read PROJECT_STATE.md.
+3. Inspect the current code.
+4. Verify the state described in PROJECT_STATE.md.
+5. Continue from the actual current state.
+
+NEVER restart the project from zero unless the project is genuinely empty or the user explicitly asks for a restart.
+
+If PROJECT_STATE.md says Phase 4 is complete, verify Phase 4 before moving to Phase 5.
+
+If the previous agent stopped halfway through a task:
+- identify what is complete
+- identify what is broken
+- finish or repair that task
+- update PROJECT_STATE.md
+
+==================================================
+5. DO NOT DESTROY WORKING CODE
+==================================================
+
+Before modifying an existing file:
+
+- read it
+- understand its purpose
+- preserve working functionality
+- make the smallest reasonable change
+
+Do not rewrite the whole project just because another implementation is easier.
+
+Do not remove features without a reason.
+
+Do not replace the sprite sheet.
+
+Do not change the architecture unnecessarily.
+
+==================================================
+6. DEVELOPMENT METHOD
+==================================================
+
+Build the project incrementally.
+
+Do NOT generate the entire project blindly in one response.
+
+Use this order:
+
+PHASE 1 — Project setup
+PHASE 2 — Desktop pet window
+PHASE 3 — Sprite animation engine
+PHASE 4 — Chat UI
+PHASE 5 — Ollama integration
+PHASE 6 — Connect pet states to AI
+PHASE 7 — Memory
+PHASE 8 — UI/UX polish
+PHASE 9 — Agent/tool system
+PHASE 10 — Optional voice
+
+Only move to the next phase after the current phase works.
+
+==================================================
+7. AFTER EVERY IMPORTANT CHANGE
+==================================================
+
+Run the project.
+
+Test the changed feature.
+
+If the test fails:
+- diagnose the actual cause
+- fix it
+- test again
+
+Do not mark a task complete merely because the code was written.
+
+A feature is COMPLETE only when it has been tested successfully.
+
+==================================================
+8. AFTER EVERY COMPLETED TASK
+==================================================
+
+Update PROJECT_STATE.md.
+
+For example:
+
+Completed:
+- [x] Transparent pet window
+- [x] Pet can be dragged
+- [x] Always-on-top implemented
+
+Currently Working On:
+- Sprite animation
+
+Not Completed:
+- [ ] Ollama integration
+
+Tests:
+- Pet window launches — PASS
+- Dragging — PASS
+- Always-on-top — PASS
+
+Next Recommended Task:
+- Implement sprite frame extraction.
+
+==================================================
+9. IF YOU ENCOUNTER AN ERROR
+==================================================
+
+Do not hide the error.
+
+Record:
+
+1. What failed.
+2. Exact error.
+3. Why it happened.
+4. What was tried.
+5. What fixed it.
+
+If unresolved, put it under:
+
+## Known Problems
+
+The next agent must be able to continue debugging without repeating the same failed attempts.
+
+==================================================
+10. IF YOU NEED TO CHANGE THE ARCHITECTURE
+==================================================
+
+Before making a major architectural change:
+
+- explain why it is necessary
+- check whether the current implementation can be fixed instead
+- preserve compatibility with existing features
+- update PROJECT_STATE.md under "Decisions Already Made"
+
+Do not introduce unnecessary frameworks.
+
+==================================================
+11. TECHNOLOGY REQUIREMENTS
+==================================================
+
+Primary stack:
+
+Python 3.11+
+PySide6
+Ollama local API
+SQLite
+
+The project must be Windows-friendly.
+
+The GUI must never freeze while waiting for Ollama.
+
+Ollama requests must run outside the GUI/main thread.
+
+==================================================
+12. OLLAMA REQUIREMENTS
+==================================================
+
+Use the local Ollama server.
+
+Default:
+
+http://localhost:11434
+
+The model name must be configurable.
+
+Never hard-code a model that may not exist on the user's computer.
+
+Provide a connection test.
+
+Handle:
+- Ollama unavailable
+- model unavailable
+- timeout
+- malformed response
+- network/API errors
+
+The pet should enter an ERROR state when appropriate.
+
+==================================================
+13. PET STATES
+==================================================
+
+Use:
+
+IDLE
+GREETING
+LISTENING
+THINKING
+TALKING
+HAPPY
+CONFUSED
+ERROR
+SLEEPING
+
+Basic flow:
+
+Application starts
+→ GREETING
+→ IDLE
+
+User sends message
+→ THINKING
+
+Ollama generates response
+→ TALKING
+
+Response completed
+→ HAPPY briefly
+→ IDLE
+
+Error
+→ ERROR
+→ IDLE
+
+==================================================
+14. SPRITE SHEET
+==================================================
+
+Use the supplied sprite sheet.
+
+Do not assume the sprite sheet is a GIF.
+
+It is a STATIC SPRITE SHEET containing animation frames.
+
+The application must crop individual frames from the sprite sheet at runtime.
+
+Determine its actual dimensions and grid before implementing the animation system.
+
+Do not edit the image unless explicitly instructed.
+
+==================================================
+15. DESKTOP PET REQUIREMENTS
+==================================================
+
+The pet should:
+
+- have a transparent background
+- be frameless
+- be draggable
+- optionally remain always on top
+- display smoothly
+- have configurable size
+- support animation
+- open the chat UI when clicked
+- have a right-click menu
+- exit cleanly
+
+The pet should appear to sit directly on the desktop.
+
+==================================================
+16. CHAT REQUIREMENTS
+==================================================
+
+The chat UI should contain:
+
+- user messages
+- assistant messages
+- text input
+- send button
+- Enter to send
+- Shift+Enter for newline
+- scrolling
+- loading indicator
+- clear conversation
+- copy response
+
+The chat should feel like a modern AI assistant.
+
+==================================================
+17. MEMORY
+==================================================
+
+Use SQLite.
+
+Store:
+- timestamp
+- user message
+- assistant response
+- conversation/session ID
+
+Allow:
+- new conversation
+- clear history
+- load recent history
+
+Do not store sensitive information unnecessarily.
+
+==================================================
+18. FUTURE AGENT/TOOL SYSTEM
+==================================================
+
+Keep the architecture ready for tools.
+
+Potential tools:
+
+- calculator
+- local file search
+- notes search
+- web search
+- weather
+- safe code execution
+- system information
+
+IMPORTANT SECURITY RULE:
+
+Never execute arbitrary shell/system commands generated by the AI automatically.
+
+Sensitive actions must require explicit user confirmation.
+
+==================================================
+19. CURRENT AGENT'S RESPONSIBILITY
+==================================================
+
+Your responsibility is NOT simply to write code.
+
+Your responsibility is to:
+
+1. Understand the current project.
+2. Continue from the current state.
+3. Implement the next logical task.
+4. Test it.
+5. Document it.
+6. Leave the project cleanly for the next AI agent.
+
+==================================================
+20. DO NOT CLAIM COMPLETION WITHOUT TESTING
+==================================================
+
+Never write:
+
+"Done."
+
+unless the feature has actually been implemented and tested.
+
+Instead report:
+
+IMPLEMENTED:
+...
+
+TESTED:
+...
+
+RESULT:
+PASS / FAIL
+
+NEXT:
+...
+
+Then update PROJECT_STATE.md.
+
+==================================================
+21. FIRST TASK FOR THE FIRST AGENT
+==================================================
+
+After reading this file and prompt.txt:
+
+1. Inspect the project folder.
+2. Inspect the sprite sheet.
+3. Create PROJECT_STATE.md if missing.
+4. Create the project structure.
+5. Set up the Python environment.
+6. Create the basic PySide6 transparent desktop pet.
+7. Load the sprite sheet.
+8. Display one frame.
+9. Make the pet draggable.
+10. Make the window optionally always-on-top.
+11. Implement the first IDLE animation.
+12. Test everything.
+13. Update PROJECT_STATE.md.
+
+DO NOT implement voice, advanced agents, web search, or complicated tools yet.
+
+First make the basic pet work reliably.
+
+==================================================
+22. FINAL HANDOFF FORMAT
+==================================================
+
+Before ending your work, provide a short report:
+
+WHAT I FOUND:
+...
+
+WHAT I COMPLETED:
+...
+
+WHAT I TESTED:
+...
+
+CURRENT PHASE:
+...
+
+KNOWN ISSUES:
+...
+
+NEXT TASK:
+...
+
+Then update PROJECT_STATE.md so the next AI agent can continue without asking the user to explain what has already been done.
+
+END OF STARTING PROMPT

@@ -1,0 +1,11 @@
+{
+  "ollama_url": "http://localhost:11434",
+  "ollama_model": "qwen2.5-coder:7b",
+  "temperature": 0.7,
+  "stream": true,
+  "pet_scale": 0.38,
+  "always_on_top": true,
+  "animation_speed_ms": 200,
+  "default_state": "idle",
+  "history_limit": 20
+}

@@ -1,0 +1,493 @@
+
+AI DESKTOP PET PROJECT — ANTIGRAVITY IMPLEMENTATION SPECIFICATION
+
+PROJECT GOAL
+Build a polished desktop AI pet application inspired by the interaction style of the reference pet shown by the user, but using an ORIGINAL pet character and ORIGINAL branding. The application must run locally on the user's computer and use the user's locally installed Ollama model as the primary AI brain.
+
+IMPORTANT:
+- Do not copy Codex/OpenAI branding, logos, text, or the exact character design.
+- Use the supplied original pet sprite sheet as the visual asset.
+- The application must work offline for normal AI conversations when Ollama is running.
+- Keep the architecture modular so tools, memory, voice, and future agents can be added later.
+- Do not hard-code a particular Ollama model name. Read the model name from configuration.
+- Never expose API keys in source code.
+- Make the project easy for a beginner to run and understand.
+
+RECOMMENDED TECHNOLOGY
+- Python 3.11+
+- PySide6 for the desktop GUI
+- Ollama local HTTP API for LLM communication
+- SQLite for conversation/memory storage
+- Python asyncio/QThread/QThreadPool or another safe non-blocking mechanism for Ollama requests
+- Optional later modules for speech-to-text, text-to-speech, web search, and tools
+
+HIGH-LEVEL ARCHITECTURE
+
+User
+  |
+  v
+Desktop Pet UI (PySide6)
+  |
+  v
+Application Controller
+  |
+  +---- Ollama Client ----> Local Ollama Server ----> Local Model
+  |
+  +---- Memory Manager ----> SQLite
+  |
+  +---- Tool/Agent Manager
+  |
+  +---- Pet State/Animation Manager
+  |
+  +---- Optional Voice Manager
+
+CORE MVP
+1. A transparent, frameless desktop window.
+2. The pet is visible on the desktop.
+3. The pet can be dragged around.
+4. The pet can stay on top of other windows.
+5. Clicking the pet opens or focuses the chat interface.
+6. The user can type a message.
+7. The message is sent to Ollama.
+8. The pet switches to THINKING while waiting.
+9. The answer is displayed in a clean chat bubble/panel.
+10. The pet switches to TALKING while the response is being displayed.
+11. The pet returns to IDLE when finished.
+12. Ollama errors must be shown in a friendly way and switch the pet to ERROR/CONFUSED.
+13. The application must never freeze while waiting for Ollama.
+
+OLLAMA INTEGRATION
+Use Ollama's local API.
+
+Default base URL:
+http://localhost:11434
+
+Use the chat API:
+POST /api/chat
+
+The Ollama model name must come from a config file or environment variable, for example:
+OLLAMA_MODEL=your_installed_model
+
+Provide a Settings screen or simple configuration option where the user can change:
+- Ollama host
+- model name
+- temperature
+- maximum context/history size
+
+Implement:
+- connection check
+- normal chat request
+- conversation history
+- timeout/error handling
+- optional streaming response
+
+If streaming is implemented, update the response gradually and keep the pet in TALKING state while tokens arrive.
+
+SYSTEM PROMPT
+Create a configurable system prompt for the pet. The pet should be:
+- friendly
+- concise
+- helpful
+- natural
+- not overly repetitive
+- capable of explaining technical topics simply
+- transparent that it is a local AI assistant when relevant
+
+Do not force the pet to pretend to have abilities it does not have.
+
+PET STATE MACHINE
+Create a dedicated PetStateManager.
+
+States:
+IDLE
+GREETING
+LISTENING
+THINKING
+TALKING
+HAPPY
+CONFUSED
+ERROR
+SLEEPING
+
+At minimum the following transitions must work:
+
+Application starts -> GREETING -> IDLE
+User starts typing/voice input -> LISTENING
+Message submitted -> THINKING
+Ollama begins returning response -> TALKING
+Successful response finished -> HAPPY briefly -> IDLE
+Unclear request -> CONFUSED -> IDLE
+Ollama/API error -> ERROR -> IDLE
+Long period of inactivity -> optional SLEEPING
+
+Do not randomly switch states without reason.
+
+SPRITE SHEET
+Use the supplied sprite sheet generated for this project.
+
+Expected sprite sheet characteristics:
+- transparent background
+- one original cute futuristic robot pet
+- consistent proportions in every frame
+- same camera angle
+- same lighting
+- same colors
+- same character identity
+- equal-sized cells
+- no text
+- no labels
+- no borders
+- no frame numbers
+- no background objects
+
+The animation manager must be configurable so the number of rows/columns and frames per state can be changed easily.
+
+Suggested mapping for a 4x4 sprite sheet:
+Row 1: IDLE animation frames
+Row 2: THINKING animation frames
+Row 3: TALKING animation frames
+Row 4: expressive/action frames such as HAPPY, CONFUSED, ERROR, GREETING
+
+Do not assume that every frame must be used for every state. Make a configuration dictionary such as:
+
+ANIMATIONS = {
+    "idle": [...],
+    "thinking": [...],
+    "talking": [...],
+    "happy": [...],
+    "confused": [...],
+    "error": [...],
+    "greeting": [...]
+}
+
+The exact frame indices should be easy to edit after inspecting the final sprite sheet.
+
+ANIMATION QUALITY
+- IDLE: subtle breathing/bobbing/blinking
+- THINKING: blinking/looking thoughtful, subtle movement
+- TALKING: mouth/face/body movement suitable for speaking
+- HAPPY: cheerful movement
+- CONFUSED: questioning expression
+- ERROR: concerned/confused expression
+- GREETING: welcoming movement
+
+Avoid rapid or distracting animation.
+
+DESKTOP WINDOW
+Implement:
+- frameless window
+- transparent background
+- always-on-top toggle
+- draggable pet
+- configurable pet size
+- optional launch-at-startup setting
+- close/minimize controls through a small context menu
+- right-click context menu
+- clean exit
+- no visible rectangular window background around the pet
+
+The pet should look like it is sitting directly on the user's desktop.
+
+CHAT UI
+The chat UI should feel like a modern AI assistant rather than a basic form.
+
+Include:
+- user message bubbles
+- pet/assistant response bubbles
+- text input
+- send button
+- Enter to send
+- Shift+Enter for a new line
+- clear conversation
+- copy response
+- scrollable conversation
+- loading indicator
+- graceful empty state
+
+The chat panel can appear near the pet and should not cover the entire desktop unless the user expands it.
+
+OPTIONAL PET INTERACTION
+Add small interactions:
+- pet reacts when clicked
+- pet can be dragged
+- pet can briefly greet the user when application starts
+- optional idle animation
+- optional double-click to open chat
+- optional right-click menu
+
+MEMORY
+Implement a simple SQLite database.
+
+Store:
+- conversation/session ID
+- timestamp
+- user message
+- assistant response
+
+Provide:
+- new conversation
+- clear conversation
+- load recent conversation
+- configurable maximum history length
+
+Do not store sensitive information unnecessarily.
+
+AGENT/TOOL ARCHITECTURE
+Design the code so an agent layer can be added without rewriting the UI.
+
+Create a Tool interface/registry.
+
+Example future tools:
+- calculator
+- local file search
+- notes search
+- weather
+- web search
+- safe code execution
+- system information
+
+For every tool:
+- define a name
+- description
+- input schema
+- execution function
+- result handling
+- error handling
+
+The Ollama model can later decide when a tool is needed. Keep tool execution separate from UI code.
+
+IMPORTANT SECURITY RULE:
+Never allow arbitrary model-generated shell commands to execute automatically. Dangerous/system-changing actions must require explicit user confirmation.
+
+VOICE — OPTIONAL PHASE
+After the MVP works, optionally add:
+microphone -> speech-to-text -> Ollama -> text-to-speech -> pet TALKING animation.
+
+Keep voice code separate from the main AI client so it can be added or removed easily.
+
+SETTINGS
+Create a simple settings panel for:
+- Ollama URL
+- model name
+- temperature
+- response streaming on/off
+- pet size
+- always-on-top
+- animation speed
+- theme
+- memory/history limit
+
+CONFIG FILE
+Use a simple config file such as:
+config.json
+
+Example:
+{
+  "ollama_url": "http://localhost:11434",
+  "ollama_model": "CHANGE_ME",
+  "temperature": 0.7,
+  "stream": true,
+  "pet_scale": 1.0,
+  "always_on_top": true,
+  "animation_speed": 120
+}
+
+PROJECT STRUCTURE
+
+ai_pet/
+|
++-- main.py
++-- requirements.txt
++-- README.md
++-- config.json
+|
++-- app/
+|   +-- controller.py
+|   +-- state_manager.py
+|   +-- config.py
+|
++-- ui/
+|   +-- pet_window.py
+|   +-- chat_window.py
+|   +-- chat_bubble.py
+|   +-- settings_window.py
+|
++-- ai/
+|   +-- ollama_client.py
+|   +-- prompt_manager.py
+|   +-- agent.py
+|   +-- tool_registry.py
+|
++-- memory/
+|   +-- database.py
+|   +-- conversation_manager.py
+|
++-- animation/
+|   +-- sprite_manager.py
+|   +-- animation_config.py
+|
++-- assets/
+|   +-- pet_spritesheet.png
+|
++-- tools/
+|   +-- calculator.py
+|   +-- file_search.py
+|
++-- tests/
+|   +-- test_ollama_client.py
+|   +-- test_memory.py
+|   +-- test_state_manager.py
+
+IMPLEMENTATION ORDER
+
+PHASE 1 — PROJECT SETUP
+- Create virtual environment.
+- Install dependencies.
+- Create the folder structure.
+- Create configuration system.
+- Create README with exact run instructions.
+
+PHASE 2 — PET WINDOW
+- Load the sprite sheet.
+- Create transparent frameless PySide6 window.
+- Display one pet frame.
+- Implement scaling.
+- Implement dragging.
+- Implement always-on-top.
+
+PHASE 3 — ANIMATION ENGINE
+- Crop frames from the sprite sheet.
+- Implement frame timer.
+- Implement state-based animations.
+- Implement state transitions.
+- Make frame mapping configurable.
+
+PHASE 4 — CHAT UI
+- Add chat panel.
+- Add input field.
+- Add send button.
+- Add message bubbles.
+- Add loading indicator.
+
+PHASE 5 — OLLAMA
+- Implement OllamaClient.
+- Test connection.
+- Send messages.
+- Receive response.
+- Handle errors.
+- Add conversation history.
+- Add optional streaming.
+
+PHASE 6 — CONNECT PET TO AI
+- THINKING when request is sent.
+- TALKING during response.
+- HAPPY after success.
+- ERROR after failure.
+- CONFUSED for relevant situations.
+
+PHASE 7 — MEMORY
+- SQLite database.
+- Save conversations.
+- Load history.
+- Clear history.
+
+PHASE 8 — POLISH
+- Improve typography.
+- Improve spacing.
+- Add smooth animations.
+- Add subtle shadows/glow where appropriate.
+- Add context menu.
+- Add settings.
+- Add onboarding/help.
+- Ensure the pet looks good at different sizes.
+
+PHASE 9 — AGENT TOOLS
+Only after the core application is stable.
+- Tool registry.
+- Calculator first.
+- File search next.
+- Other tools later.
+- Add explicit confirmation for sensitive actions.
+
+PHASE 10 — OPTIONAL VOICE
+- Speech-to-text.
+- Text-to-speech.
+- Voice controls.
+- Talking animation synchronization.
+
+QUALITY REQUIREMENTS
+- Do not create one giant Python file.
+- Use clear classes and modules.
+- Add comments where the logic is not obvious.
+- Use type hints where practical.
+- Handle exceptions properly.
+- Never block the GUI thread with network requests.
+- Do not silently swallow exceptions.
+- Log useful technical errors to a log file.
+- Keep user-facing errors simple.
+- Do not hard-code paths that only work on one computer.
+- Use pathlib for file paths.
+- Make the application work from its project directory.
+- Ensure Windows compatibility.
+- Test each phase before moving to the next.
+
+ACCEPTANCE TESTS
+
+Test 1:
+Start Ollama -> launch application -> pet appears.
+
+Test 2:
+Click pet -> chat opens.
+
+Test 3:
+Enter "Hello" -> pet changes to THINKING -> Ollama responds -> pet changes to TALKING -> response appears -> pet returns to IDLE.
+
+Test 4:
+Stop Ollama -> send message -> application remains responsive -> friendly error shown -> pet enters ERROR state.
+
+Test 5:
+Restart application -> previous conversation can be loaded if memory is enabled.
+
+Test 6:
+Drag pet around desktop.
+
+Test 7:
+Change pet size in settings.
+
+Test 8:
+Change Ollama model in config/settings.
+
+Test 9:
+Animation remains smooth and does not freeze while Ollama is generating.
+
+Test 10:
+Application can be closed cleanly without orphan processes.
+
+DEVELOPMENT STYLE FOR ANTIGRAVITY
+Do not attempt to generate the entire finished project blindly in one step.
+
+Work incrementally:
+1. Inspect the project folder and available sprite sheet.
+2. Create the project skeleton.
+3. Implement Phase 1.
+4. Run/test it.
+5. Implement Phase 2.
+6. Run/test it.
+7. Continue phase by phase.
+8. Before changing architecture, explain why the change is needed.
+9. Preserve working functionality when adding features.
+10. If a library/API behaves differently from expected, inspect the installed version/documentation and adapt the implementation instead of guessing.
+
+FIRST TASK
+Start by inspecting the provided pet sprite sheet and project directory.
+
+Then:
+1. Determine the sprite sheet dimensions and grid.
+2. Create a minimal PySide6 application.
+3. Display the pet on a transparent desktop window.
+4. Make it draggable.
+5. Make it always-on-top.
+6. Add the first idle animation.
+7. Only after this works, proceed to Ollama integration.
+
+Do not add voice, web search, or advanced tools until the basic pet + Ollama chat experience works reliably.

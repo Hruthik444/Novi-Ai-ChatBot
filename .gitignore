@@ -1,0 +1,14 @@
+# Build & dependencies
+dist/
+build/
+node_modules/
+__pycache__/
+*.py[cod]
+
+# Local data & scratch
+ai_pet.db
+ai_pet.db-journal
+scratch/
+
+# Machine-specific shortcut
+*.lnk
